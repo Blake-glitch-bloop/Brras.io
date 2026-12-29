@@ -1,0 +1,510 @@
+const { combineStats, makeHat, makeMenu, removeUpgrades } = require("../../facilitators.js");
+const { base } = require("../../constants.js");
+const g = require("../../gunvals.js");
+
+// Mode-specific entry pointers
+let dreadnought = "dreadnought_dreadsV2";
+if (Config.classic_food) {
+    dreadnought = "dreadnought_dreadsV1";
+}
+let mothership = "mothership";
+if (Config.arms_race) {
+    mothership = "flagship";
+}
+
+// Set the below variable to true to enable the Retrograde menu in Retrograde.
+const enable_retrograde_menu = false;
+
+// Set the below variable to true to re-enable removed special tanks.
+const unremove = true;
+
+// Menus
+Class.menu_special = makeMenu("Special Menu", {
+    upgrades: [
+        Config.spawn_class,
+        "menu_gameAdmin",
+        "eggGenerator",
+        "menu_specialTanks",
+        "menu_bosses",
+        "menu_nostalgia",
+        "menu_scrapped",
+        "menu_memes",
+        dreadnought,
+        "menu_shinyMember",
+        "menu_addons"
+    ]
+});
+
+// Moderation/Testing Menus
+Class.menu_gameAdmin = makeMenu("Game Admin Menu", {
+    upgrades: [
+        Config.spawn_class,
+        "menu_gameMod",
+        "spectator",
+        "guillotine",
+        "banHammer"
+    ]
+});
+Class.menu_gameMod = makeMenu("Game Mod Menu", {
+    upgrades: [
+        Config.spawn_class,
+        "menu_betaTester",
+        "spectator",
+        "guillotine"
+    ]
+});
+Class.menu_betaTester = makeMenu("Beta Tester Menu", {
+    upgrades: [
+        Config.spawn_class,
+        "menu_tankChanges"
+    ]
+});
+Class.menu_tankChanges = makeMenu("Tank Changes Menu", {
+    upgrades: [
+        "menu_betaTester",
+        Config.spawn_class
+    ]
+});
+
+// Special Tanks Menu
+Class.menu_specialTanks = makeMenu("Special Tanks Menu", {
+    upgrades: [
+        "menu_dominators",
+        "menu_sanctuaries",
+        "arenaCloser",
+        "bacteria",
+        "literallyAMachineGun",
+        "manager_special",
+        mothership,
+        "turkey",
+        "ball"
+    ]
+});
+Class.menu_dominators = makeMenu("Dominator Menu", {
+    upgrades: [
+        "menu_specialTanks",
+        "dominator",
+        "destroyerDominator",
+        "gunnerDominator",
+        "trapperDominator",
+        //"destroyerDominator_AR",
+        //"gunnerDominator_AR",
+        //"trapperDominator_AR",
+        "antiTankMachineGun",
+        "baseProtector",
+        "baseProtector_diep"
+    ]
+});
+Class.menu_sanctuaries = makeMenu("Sanctuary Menu", {
+    upgrades: [
+        "menu_specialTanks",
+        "sanctuaryTier1",
+        "sanctuaryTier2",
+        "sanctuaryTier3",
+        "sanctuaryTier4",
+        "sanctuaryTier5",
+        "sanctuaryTier6"
+    ]
+});
+
+// Bosses Menu
+Class.menu_bosses = makeMenu("Bosses Menu", {
+    upgrades: [
+        "elite",
+        "nester",
+        "rogue",
+        "mystical",
+        "terrestrial",
+        "celestial",
+        "secret"
+    ].map(x => `menu_${x}Bosses`)
+});
+Class.menu_sentries = makeMenu("Sentries Menu", {
+    color: "pink",
+    upgrades: [
+        "sentryGun",
+        "sentrySwarm",
+        "sentryTrap",
+        "sentinelGun",
+        "sentinelSwarm",
+        "sentinelTrap",
+        "shinySentryGun",
+        "shinySentrySwarm",
+        "shinySentryTrap",
+        "sentinelLauncher",
+        "sentinelCrossbow",
+        "sentinelMinigun"
+    ]
+});
+Class.menu_eliteBosses = makeMenu("Elite Menu", {
+    color: "pink",
+    upgrades: [
+        "eliteDestroyer",
+        "eliteGunner",
+        "eliteSprayer",
+        "eliteBattleship",
+        "eliteSpawner",
+        "eliteTrapGuard",
+        "eliteSpinner",
+        "eliteSkimmer",
+        "legionaryCrasher",
+        "destroyerLegion",
+        "gunnerLegion",
+        "sprayerLegion",
+        "battleshipLegion",
+        "spawnerLegion"
+    ]
+});
+Class.menu_nesterBosses = makeMenu("Nester Menu", {
+    color: "purple",
+    upgrades: [
+        "nestKeeper",
+        "nestWarden",
+        "nestGuardian"
+    ]
+});
+Class.menu_rogueBosses = makeMenu("Rogue Menu", {
+    color: "darkGrey",
+    upgrades: [
+        "roguePalisade",
+        "rogueArmada"
+    ]
+});
+Class.menu_mysticalBosses = makeMenu("Mystical Menu", {
+    color: "rainbow",
+    upgrades: [
+        "sorcerer",
+        "summoner",
+        "enchantress",
+        "exorcistor",
+        "shaman"
+    ]
+});
+Class.menu_terrestrialBosses = makeMenu("Terrestrial Menu", {
+    color: "veryLightGrey",
+    upgrades: [
+        "ares",
+        "gersemi",
+        "ezekiel",
+        "eris",
+        "selene"
+    ]
+});
+Class.menu_celestialBosses = makeMenu("Celestial Menu", {
+    color: "pureBlack",
+    upgrades: [
+        "paladin",
+        "freyja",
+        "zaphkiel",
+        "nyx",
+        "theia",
+        "atlas",
+        "rhea",
+        "hyperion",
+        "aether",
+        "styx",
+        "eros",
+        "tethys",
+        "iapetus",
+        "apollo",
+        "hera",
+        "sif",
+        "freyr",
+        "tyr",
+        "hjordis",
+        "vor",
+        "alcis",
+        "baldr",
+        "dellingr",
+        "ullr",
+        "isis",
+        "nephthys",
+        "osiris",
+        "horus",
+        "anubis",
+        "khonsu",
+        "ptah",
+        "odin",
+        "kronos",
+        "amun",
+        "julius",
+        "genghis",
+        "napoleon"
+    ]
+});
+Class.menu_secretBosses = makeMenu("Secret Menu", {
+    color: "flashBlueRed",
+    upgrades: [
+        //"defender_diep",
+        //"guardian_diep",
+        //"fallenBooster_diep",
+        //"fallenOverlord_diep",
+        "bob"
+    ]
+});
+Class.menu_devBosses = makeMenu("Dev Menu", {
+    color: "lime",
+    shape: 4,
+    upgrades: [
+        "AEMKShipBoss",
+        "dogeiscutBoss",
+        "taureonBoss",
+        "tgsBoss",
+        "toothlessBoss",
+        "zyrafaqBoss",
+        "menu_retiredDevBosses"
+    ]
+});
+Class.menu_retiredDevBosses = makeMenu("Retired Dev Menu", {
+    boxLabel: "Retired",
+    boxColor: "pureBlack",
+    color: "pureBlack",
+    shape: 4,
+    upgrades: [
+        "frostBoss",
+        "helenaBoss",
+        "trplnrBoss"
+    ]
+});
+
+// Nostalgia/Scrapped Menus
+Class.menu_nostalgia = makeMenu("Nostalgia Menu", {
+    upgrades: [
+        "oldSpreadshot",
+        "oldBentBoomer",
+        "quadBuilder",
+        "quintuplet",
+        "vulcan",
+        "sniper3",
+        "weirdSpike",
+        "master",
+        "oldCommander",
+        "blunderbuss",
+        "oldRimfire",
+        "oldArmsman"
+    ]
+});
+Class.menu_scrapped = makeMenu("Scrapped Menu", {
+    upgrades: [
+        "rocketeer",
+        "crowbar",
+        "peashooter",
+        "autoTrapper",
+        "megaTrapper",
+        "railgun",
+        "megaSpawner",
+        "badDreadnought",
+        "mender",
+        "prodigy",
+        "spawnerdrive",
+        "rimfire",
+        "productionist",
+        "vulture"
+    ]
+});
+
+// Memes/Miscellaneous
+Class.menu_memes = makeMenu("Memes", {
+    upgrades: [
+        "menu_diep",
+        "menu_adminTanks",
+        "menu_misc",
+        "menu_digdig"
+    ]
+});
+Class.menu_diep = makeMenu("Diep Tanks", {
+    upgrades: [
+        "diep2Menu",
+        //"tank_diep"
+    ]
+});
+Class.diep2Menu = makeMenu("Diep2 Menu", {
+    upgrades: [
+        "blaster",
+        "gatlingGun",
+        "machineFlank",
+        "rifle_old",
+        "buttbuttin",
+        "blower",
+        "quadTwin",
+        "tornado_AR",
+        "subverter",
+        "battery",
+        "deathStar",
+        "bonker",
+        "protector",
+        "doubleTrapGuard"
+    ]
+});
+Class.menu_adminTanks = makeMenu("Admin Tanks", {
+    upgrades: [
+        "developer",
+        "cxATMG",
+        "damoclone",
+        "machineShot",
+        "fat456",
+        "wifeBeater",
+        "literallyATank",
+        "cocogoat",
+        "aeolus"
+    ]
+});
+Class.menu_misc = makeMenu("Misc", {
+    upgrades: [
+        "theAmalgamation",
+        "theConglomerate",
+        "schoolShooter",
+        "average4tdmScore",
+        "averageL39Hunt",
+        "tracker3",
+        "meOnMyWayToDoYourMom",
+        "meDoingYourMom",
+        "rapture",
+        "bigBalls",
+        "tetraGunner",
+        "worstTank",
+        "unknownClass",
+        "quadCyclone",
+        "beeman",
+        "heptaAutoBasic",
+        "alas"
+    ]
+});
+Class.menu_misc2 = makeMenu("Misc. Menu", {
+    upgrades: [
+        "tracker3",
+        "meOnMyWayToDoYourMom",
+        "meDoingYourMom",
+        "rapture",
+        "bigBalls",
+        "tetraGunner",
+        "worstTank"
+    ]
+});
+Class.menu_digdig = makeMenu("DigDig", {
+    upgrades: [
+        "digDigSmile",
+        "digDigSmile_kirk",
+        "digDigFrown",
+        "digDigFrown_kirk"
+    ]
+});
+
+// Shiny Member Menu
+Class.menu_shinyMember = makeMenu("Shiny Member Menu", {
+    upgrades: [
+        "menu_specialTanks",
+        "menu_bosses",
+        "menu_nostalgia",
+        "menu_scrapped",
+        "diep2Menu",
+        dreadnought,
+        "menu_misc2"
+    ]
+});
+Class.menu_youtuber = {
+    PARENT: "genericTank",
+    LABEL: "YouTuber",
+    COLOR: "#FF0000",
+    BODY: {
+        SPEED: 20,
+        HEALTH: 1e6,
+        DAMAGE: 10,
+        SHIELD: 1e4,
+        REGEN: 10,
+        FOV: base.FOV * 3
+    },
+    PROPS: [
+        {
+            TYPE: ["triangleHat", {COLOR: "pureWhite"}],
+            POSITION: {
+                SIZE: 6,
+                LAYER: 1,
+                ANGLE: 0
+            },
+            FORCE_ANGLE: true
+        }
+    ],
+    GUNS: [
+        {
+            POSITION: {
+                LENGTH: 18,
+                WIDTH: 8,
+                ASPECT: 1
+            },
+            PROPERTIES: {
+                SHOOT_SETTINGS: combineStats([g.basic]),
+                TYPE: ["bullet", {COLOR: "#FFFFFF"}]
+            }
+        }
+    ]
+};
+
+// Retrograde Menus
+Class.menu_retrograde = makeMenu("Retrograde", {
+    upgrades: [
+        "menu_diep",
+        "menu_digdig",
+        "menu_celestialBosses",
+        "menu_eliteBosses",
+        "menu_mysticalBosses",
+        "menu_nostalgia",
+        "menu_scrapped",
+        "menu_miscRetrograde"
+    ]
+});
+Class.menu_miscRetrograde = makeMenu("Misc Retrograde", {
+    upgrades: [
+        "tracker3",
+        "tetraGunner",
+        "worstTank"
+    ]
+});
+if (Config.retrograde && enable_retrograde_menu) {
+    Class.basic.UPGRADES_TIER_3 ??= [];
+    Class.basic.UPGRADES_TIER_3.push("menu_retrograde");
+};
+
+// Dynamic Addon Menu + OSA fixes
+Class.menu_addons = makeMenu("Addons Menu", {
+    tooltip: "Content that is (usually) not part of Open Source Arras but was added by someone else.",
+    boxColor: "rainbow",
+    upgrades: [
+        "menu_youtuber",
+        "menu_gameAdmin",
+        "menu_devBosses",
+        "menu_testing",
+        "menu_armsRace",
+        "menu_sentries",
+        "bob"
+    ]
+});
+Class.menu_armsRace = makeMenu("Special AR Tanks", {
+    tooltip: "Contains arms race tanks that have ben removed, edited or changed or got a redesign.",
+    boxColor: "black",
+    upgrades: [
+        "menu_editedArmsRace",
+        "menu_removedArmsRace",
+        "menu_changedArmsRace"
+    ]
+});
+Class.menu_editedArmsRace = makeMenu("Edited AR Tanks", 
+	{ boxLabel: "Edited AR", 
+	upgrades: ["oldBand", "oldHewnTriple", /*"oldScatterer", "oldClaymore", "oldPollen", "oldMolotov", "oldScorcher", "oldFinger", "oldWarlord", "oldBlizzard", "oldDustStorm"*/]
+	}
+);
+Class.menu_changedArmsRace = makeMenu("Old AR Tank Designs", 
+    { boxLabel: "Old AR", 
+        upgrades: [/*"oldDustStorm", "oldGrazer",*/"oldRattler"]
+    }
+);
+Class.menu_removedArmsRace = makeMenu("Removed AR Tanks", 
+    { boxLabel: "Unused AR", 
+        upgrades: ["aeronaut", "autoProdigy", "duster", "shikra", "virago"] 
+    }
+);
+
+if (!unremove) {
+    removeUpgrades("menu_misc2", 0, ["meOnMyWayToDoYourMom", "meDoingYourMom", "bigBalls", "machineShot"]);
+    removeUpgrades("menu_specialTanks", 0, ["bacteria", "manager_special"])
+};
