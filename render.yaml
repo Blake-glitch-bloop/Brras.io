@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: brras-io
+    runtime: node
+    plan: free
+    buildCommand: npm install --omit=dev --no-audit
+    startCommand: npm run cloud
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: BRRAS_MODES
+        value: la

@@ -2,7 +2,9 @@ import { global } from "./global.js";
 import { translateServerMessage } from "./keybinds.js";
 
 const config = {
-    controlUrl: `${location.protocol}//${location.hostname}:4000`,
+    controlUrl: location.protocol === "https:"
+        ? location.origin
+        : `${location.protocol}//${location.hostname}:4000`,
     graphical: {
         borderChunk: 6,
         barChunk: 5,
